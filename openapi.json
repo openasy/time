@@ -1,0 +1,6550 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAsy Time",
+    "version": "0.1.0",
+    "description": "Working hours and time by project and customer, from a timer or a weekly sheet, approved by managers, with the overtime rules time.yaml sets, locked months, budgets, reports and CSV. Time is whole minutes and money whole kuruş. Every member records their own time and approves the weeks of the people they manage; viewers read everything; editors run projects, customers, billing and locks; admins also manage members and tokens.",
+    "license": {
+      "name": "AGPL-3.0-only",
+      "identifier": "AGPL-3.0-only"
+    }
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "session": []
+    },
+    {
+      "apiToken": []
+    },
+    {
+      "adminToken": []
+    }
+  ],
+  "paths": {
+    "/api/v1/version": {
+      "get": {
+        "operationId": "version",
+        "tags": [
+          "Product"
+        ],
+        "summary": "Product and version",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "operationId": "products",
+        "tags": [
+          "Product"
+        ],
+        "summary": "The install's other products",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "me",
+        "tags": [
+          "Product"
+        ],
+        "summary": "The caller, their manager and limits",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/summary": {
+      "get": {
+        "operationId": "summary",
+        "tags": [
+          "Product"
+        ],
+        "summary": "This week, the timer and what waits",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "operationId": "settings",
+        "tags": [
+          "Product"
+        ],
+        "summary": "time.yaml as applied",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      }
+    },
+    "/api/v1/integrations": {
+      "get": {
+        "operationId": "integrations",
+        "tags": [
+          "Product"
+        ],
+        "summary": "HR, CRM, Invoices and Expenses",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Integrations"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      }
+    },
+    "/api/v1/people": {
+      "get": {
+        "operationId": "people",
+        "tags": [
+          "Product"
+        ],
+        "summary": "People, their managers and limits",
+        "description": "Everyone for viewers and up; the caller and the people they manage otherwise.\n\nAny member (the user role is enough).",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "people"
+                  ],
+                  "properties": {
+                    "people": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Person"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/timer": {
+      "get": {
+        "operationId": "timer",
+        "tags": [
+          "Timer"
+        ],
+        "summary": "The caller's running timer",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimerState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      },
+      "post": {
+        "operationId": "startTimer",
+        "tags": [
+          "Timer"
+        ],
+        "summary": "Start a timer",
+        "description": "A timer already running is stopped into an entry first. A signed-in person only.\n\nAny member (the user role is enough).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "project"
+                ],
+                "properties": {
+                  "project": {
+                    "type": "string"
+                  },
+                  "task": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimerState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      },
+      "delete": {
+        "operationId": "discardTimer",
+        "tags": [
+          "Timer"
+        ],
+        "summary": "Throw a running timer away",
+        "responses": {
+          "204": {
+            "description": "Gone."
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/timer/stop": {
+      "post": {
+        "operationId": "stopTimer",
+        "tags": [
+          "Timer"
+        ],
+        "summary": "Stop the timer into an entry",
+        "description": "On the day it started, rounded up to the file's timer.round_to.\n\nAny member (the user role is enough).",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimerState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/entries": {
+      "get": {
+        "operationId": "entries",
+        "tags": [
+          "Time"
+        ],
+        "summary": "Entries between two days",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "The first day; the first of this week when left out.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "The last day; six days after from when left out.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          },
+          {
+            "name": "person",
+            "in": "query",
+            "required": false,
+            "description": "Someone's email, or all (viewers and up); the caller when left out.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "description": "A project's id or code.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "entries"
+                  ],
+                  "properties": {
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Entry"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      },
+      "post": {
+        "operationId": "createEntry",
+        "tags": [
+          "Time"
+        ],
+        "summary": "Record time",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "project",
+                  "minutes"
+                ],
+                "properties": {
+                  "person": {
+                    "type": "string",
+                    "description": "Someone else's email: editors only."
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "examples": [
+                      "2026-11-02"
+                    ]
+                  },
+                  "project": {
+                    "type": "string",
+                    "description": "A project's id or code."
+                  },
+                  "task": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "A task's id or name."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1440
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "billable": {
+                    "type": "boolean",
+                    "description": "false to leave billable time out of billing."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Recorded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/entries/{id}": {
+      "get": {
+        "operationId": "entry",
+        "tags": [
+          "Time"
+        ],
+        "summary": "An entry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The entry's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      },
+      "patch": {
+        "operationId": "updateEntry",
+        "tags": [
+          "Time"
+        ],
+        "summary": "Change an entry",
+        "description": "Not in a locked month, a week waiting for approval, or once invoiced. A change to an approved week opens it again.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The entry's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "person": {
+                    "type": "string",
+                    "description": "Someone else's email: editors only."
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "examples": [
+                      "2026-11-02"
+                    ]
+                  },
+                  "project": {
+                    "type": "string",
+                    "description": "A project's id or code."
+                  },
+                  "task": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "A task's id or name."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1440
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "billable": {
+                    "type": "boolean",
+                    "description": "false to leave billable time out of billing."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      },
+      "delete": {
+        "operationId": "removeEntry",
+        "tags": [
+          "Time"
+        ],
+        "summary": "Remove an entry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The entry's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed."
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/weeks/{day}": {
+      "get": {
+        "operationId": "week",
+        "tags": [
+          "Time"
+        ],
+        "summary": "A person's week as a sheet",
+        "description": "A row a project and task, a column a day, with leave and holidays from HR, the totals and overtime, and last week's rows to start from.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "description": "A day in the week, YYYY-MM-DD; the week is the sheet it is on.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          },
+          {
+            "name": "person",
+            "in": "query",
+            "required": false,
+            "description": "Someone's email: their manager, viewers and up.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sheet"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/weeks/{day}/cells": {
+      "put": {
+        "operationId": "setCell",
+        "tags": [
+          "Time"
+        ],
+        "summary": "Set what a cell of the sheet holds",
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "description": "A day in the week, YYYY-MM-DD; the week is the sheet it is on.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "project",
+                  "date",
+                  "minutes"
+                ],
+                "properties": {
+                  "project": {
+                    "type": "string",
+                    "description": "A project's id or code."
+                  },
+                  "task": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "A task's id or name."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "examples": [
+                      "2026-11-02"
+                    ]
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "description": "What the cell holds now; 0 empties it."
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "person": {
+                    "type": "string",
+                    "description": "Someone else's email: editors only."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sheet"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/weeks/{day}/submit": {
+      "post": {
+        "operationId": "submitWeek",
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Send the caller's week for approval",
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "description": "A day in the week, YYYY-MM-DD; the week is the sheet it is on.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sheet"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/weeks/{day}/withdraw": {
+      "post": {
+        "operationId": "withdrawWeek",
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Take a sent week back",
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "description": "A day in the week, YYYY-MM-DD; the week is the sheet it is on.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sheet"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/approvals": {
+      "get": {
+        "operationId": "approvals",
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Weeks waiting for the caller, and those they decided in the last 30 days",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Approvals"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/approvals/{id}": {
+      "get": {
+        "operationId": "approval",
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "A person's week",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The week's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Week"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/approvals/{id}/approve": {
+      "post": {
+        "operationId": "approveWeek",
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Approve a week",
+        "description": "The person's manager, the file's fallback approvers when they have none, or an editor. Nobody approves their own week.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The week's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "comment": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Week"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/approvals/{id}/return": {
+      "post": {
+        "operationId": "returnWeek",
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Send a week back",
+        "description": "With a comment that says what to change; the person changes it and sends it again.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The week's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "comment"
+                ],
+                "properties": {
+                  "comment": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Week"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/team": {
+      "get": {
+        "operationId": "team",
+        "tags": [
+          "Approvals"
+        ],
+        "summary": "Everyone's week",
+        "description": "For viewers and up, and for a manager their people.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "week",
+            "in": "query",
+            "required": false,
+            "description": "A day in the week; this week when left out.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Team"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/customers": {
+      "get": {
+        "operationId": "customers",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Customers",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "all to include archived ones.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "customers"
+                  ],
+                  "properties": {
+                    "customers": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Customer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      },
+      "post": {
+        "operationId": "createCustomer",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Add a customer by hand",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "taxId": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "email": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Added.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Customer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor",
+        "description": "Needs the editor role."
+      }
+    },
+    "/api/v1/customers/{id}": {
+      "patch": {
+        "operationId": "updateCustomer",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Change a customer",
+        "description": "A customer from CRM keeps CRM's name.\n\nNeeds the editor role.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The customer's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "taxId": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "email": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "archived": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Customer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      },
+      "delete": {
+        "operationId": "removeCustomer",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Remove a customer without projects",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The customer's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed."
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor",
+        "description": "Needs the editor role."
+      }
+    },
+    "/api/v1/projects": {
+      "get": {
+        "operationId": "projects",
+        "tags": [
+          "Projects",
+          "Contracts"
+        ],
+        "summary": "Projects, with their budgets",
+        "description": "Expenses reads it with status=all, by each project's code. Below the viewer role: the projects the caller may log on or has, without rates and budgets.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "active (the default), archived or all.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "archived",
+                "all"
+              ]
+            }
+          },
+          {
+            "name": "customer",
+            "in": "query",
+            "required": false,
+            "description": "A customer's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "projects"
+                  ],
+                  "properties": {
+                    "projects": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Project"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      },
+      "post": {
+        "operationId": "createProject",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Add a project",
+        "description": "It starts with the file's tasks unless tasks are given; with no members, it is open to everyone.\n\nNeeds the editor role.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "customer": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "billable": {
+                    "type": "boolean"
+                  },
+                  "rate": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "description": "Kuruş an hour."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "budget": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "required": [],
+                        "properties": {
+                          "minutes": {
+                            "anyOf": [
+                              {
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "amount": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "description": "In kuruş."
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "alert": {
+                            "type": "integer"
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "starts": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "examples": [
+                          "2026-11-02"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "ends": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "examples": [
+                          "2026-11-02"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "archived"
+                    ]
+                  },
+                  "tasks": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "name"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "billable": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "members": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "email"
+                      ],
+                      "properties": {
+                        "email": {
+                          "type": "string"
+                        },
+                        "rate": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Added.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      }
+    },
+    "/api/v1/projects/{id}": {
+      "get": {
+        "operationId": "project",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "A project, its hours by person, task and month, and what Expenses says was spent on it",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id or code.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      },
+      "patch": {
+        "operationId": "updateProject",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Change a project, its budget, rate or members",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id or code.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "customer": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "billable": {
+                    "type": "boolean"
+                  },
+                  "rate": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "description": "Kuruş an hour."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "budget": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "required": [],
+                        "properties": {
+                          "minutes": {
+                            "anyOf": [
+                              {
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "amount": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "description": "In kuruş."
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "alert": {
+                            "type": "integer"
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "starts": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "examples": [
+                          "2026-11-02"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "ends": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "examples": [
+                          "2026-11-02"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "archived"
+                    ]
+                  },
+                  "tasks": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "name"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "billable": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "members": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "email"
+                      ],
+                      "properties": {
+                        "email": {
+                          "type": "string"
+                        },
+                        "rate": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor",
+        "description": "Needs the editor role."
+      },
+      "delete": {
+        "operationId": "removeProject",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Remove a project without time",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id or code.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed."
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor",
+        "description": "Needs the editor role."
+      }
+    },
+    "/api/v1/projects/{id}/tasks": {
+      "post": {
+        "operationId": "addTask",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Add a task to a project",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id or code.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "billable": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Added.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor",
+        "description": "Needs the editor role."
+      }
+    },
+    "/api/v1/tasks/{id}": {
+      "patch": {
+        "operationId": "updateTask",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Rename, bill or archive a task",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The task's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "billable": {
+                    "type": "boolean"
+                  },
+                  "archived": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor",
+        "description": "Needs the editor role."
+      }
+    },
+    "/api/v1/reports/summary": {
+      "get": {
+        "operationId": "report",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Hours grouped by project, customer, person, task or period",
+        "description": "Everyone's for viewers and up, with amounts; the caller's own otherwise.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "The first day, YYYY-MM-DD; the first of this month when left out.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "The last day, YYYY-MM-DD; today when left out.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          },
+          {
+            "name": "by",
+            "in": "query",
+            "required": false,
+            "description": "project (the default), customer, person, task, day, week or month.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "project",
+                "customer",
+                "person",
+                "task",
+                "day",
+                "week",
+                "month"
+              ]
+            }
+          },
+          {
+            "name": "person",
+            "in": "query",
+            "required": false,
+            "description": "Someone's email.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "description": "A project's id or code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customer",
+            "in": "query",
+            "required": false,
+            "description": "A customer's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "billable",
+            "in": "query",
+            "required": false,
+            "description": "true or false.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "approved for approved weeks only; all by default.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "approved"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/reports/overtime": {
+      "get": {
+        "operationId": "overtimeReport",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Overtime and holiday work by person and month",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "description": "YYYY; this year when left out.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overtime"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      }
+    },
+    "/api/v1/exports/entries": {
+      "get": {
+        "operationId": "exportEntries",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Entries as CSV",
+        "description": "Separated and with decimals as the file's exports say, UTF-8 with a byte order mark. Rates and amounts for viewers and up.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "The first day, YYYY-MM-DD; the first of this month when left out.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "The last day, YYYY-MM-DD; today when left out.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-11-02"
+              ]
+            }
+          },
+          {
+            "name": "person",
+            "in": "query",
+            "required": false,
+            "description": "Someone's email.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "description": "A project's id or code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customer",
+            "in": "query",
+            "required": false,
+            "description": "A customer's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The CSV.",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/imports": {
+      "post": {
+        "operationId": "importCsv",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Import time from another tool's CSV",
+        "description": "Columns are found by their headers in English, Turkish or German: date, email, project (code or name), task, hours (1.5, 1,5, 1:30 or 01:30:00), note, billable. A member imports their own time; editors anyone's. A row imported before is skipped.\n\nAny member (the user role is enough).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "csv"
+                ],
+                "properties": {
+                  "csv": {
+                    "type": "string"
+                  },
+                  "filename": {
+                    "type": "string"
+                  },
+                  "dryRun": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      },
+      "get": {
+        "operationId": "imports",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "The last imports",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      }
+    },
+    "/api/v1/locks": {
+      "get": {
+        "operationId": "months",
+        "tags": [
+          "Months"
+        ],
+        "summary": "The last twelve months, locked or not, and their weeks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "months"
+                  ],
+                  "properties": {
+                    "months": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Month"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      },
+      "post": {
+        "operationId": "lockMonth",
+        "tags": [
+          "Months"
+        ],
+        "summary": "Lock a month by hand",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "month"
+                ],
+                "properties": {
+                  "month": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Month"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor",
+        "description": "Needs the editor role."
+      }
+    },
+    "/api/v1/locks/{month}": {
+      "delete": {
+        "operationId": "unlockMonth",
+        "tags": [
+          "Months"
+        ],
+        "summary": "Unlock a month",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "description": "The month, YYYY-MM.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Unlocked."
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "admin",
+        "description": "Needs the admin role."
+      }
+    },
+    "/api/v1/billing": {
+      "get": {
+        "operationId": "billing",
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Billable hours by customer: ready, waiting for approval and sent",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "description": "YYYY-MM; this month when left out.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Billing"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      }
+    },
+    "/api/v1/billing/send": {
+      "post": {
+        "operationId": "sendBilling",
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Send approved billable hours to Invoices",
+        "description": "One item an entry, each once (POST /api/v1/billable-items in Invoices). All months when month is left out.\n\nNeeds the editor role.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "month": {
+                    "type": "string"
+                  },
+                  "customers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingSent"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      }
+    },
+    "/api/v1/payroll": {
+      "get": {
+        "operationId": "payroll",
+        "tags": [
+          "Contracts"
+        ],
+        "summary": "For Payroll: approved hours, overtime and holiday work by person",
+        "description": "Each person's approved minutes in the month, the overtime of the weeks that end in it, work on public holidays, leave from HR, and what is not approved yet. Payroll locks the month when it has run it, with POST /api/v1/payroll/{month}/lock.\n\nNeeds the viewer role.",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "description": "YYYY-MM; last month when left out.",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "2026-10"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payroll"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer"
+      }
+    },
+    "/api/v1/payroll/{month}/lock": {
+      "post": {
+        "operationId": "payrollLock",
+        "tags": [
+          "Contracts"
+        ],
+        "summary": "For Payroll: lock the month it ran",
+        "description": "Nobody's time in the month changes after this; an admin can unlock it.\n\nNeeds the editor role.",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "description": "The month, YYYY-MM.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Month"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "healthz",
+        "tags": [
+          "Product"
+        ],
+        "summary": "Alive",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "readyz",
+        "tags": [
+          "Product"
+        ],
+        "summary": "Ready",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not ready.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/metrics": {
+      "get": {
+        "operationId": "metrics",
+        "tags": [
+          "Product"
+        ],
+        "summary": "Prometheus metrics",
+        "responses": {
+          "200": {
+            "description": "Metrics.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "openasy_session"
+      },
+      "apiToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "An API token made under Settings, API tokens."
+      },
+      "adminToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Tests only."
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "A problem (RFC 9457).",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string",
+            "description": "Stable; match on this.",
+            "enum": [
+              "invalid-token",
+              "invalid-json",
+              "invalid-body",
+              "forbidden",
+              "not-found",
+              "conflict",
+              "not-available",
+              "link-failed",
+              "rate-limited",
+              "payload-too-large",
+              "unsupported-media-type",
+              "internal-error",
+              "unauthenticated",
+              "invalid-credentials",
+              "mfa-required",
+              "mfa-setup-required",
+              "cross-site"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "Version": {
+        "type": "object",
+        "required": [
+          "product",
+          "version"
+        ],
+        "properties": {
+          "product": {
+            "const": "time"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "ProductList": {
+        "type": "object",
+        "required": [
+          "products"
+        ],
+        "properties": {
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "url"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Settings": {
+        "type": "object",
+        "required": [
+          "file",
+          "yaml",
+          "config"
+        ],
+        "properties": {
+          "file": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yaml": {
+            "type": "string"
+          },
+          "config": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Integrations": {
+        "type": "object",
+        "required": [
+          "hr",
+          "crm",
+          "invoices",
+          "expenses"
+        ],
+        "properties": {
+          "hr": {
+            "type": "object"
+          },
+          "crm": {
+            "type": "object"
+          },
+          "invoices": {
+            "type": "object"
+          },
+          "expenses": {
+            "type": "object"
+          }
+        }
+      },
+      "Me": {
+        "type": "object",
+        "required": [
+          "member",
+          "person",
+          "approver",
+          "manages",
+          "limits",
+          "week",
+          "timer",
+          "today"
+        ],
+        "properties": {
+          "member": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "email",
+              "role"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "role": {
+                "type": "string"
+              }
+            }
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "employeeId",
+                  "department",
+                  "manager",
+                  "source"
+                ],
+                "properties": {
+                  "employeeId": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "department": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "manager": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "hr",
+                      "file"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approver": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "email",
+                  "name"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "manages": {
+            "type": "integer",
+            "description": "People who report to the caller."
+          },
+          "limits": {
+            "type": "object",
+            "required": [
+              "weekly",
+              "daily"
+            ],
+            "properties": {
+              "weekly": {
+                "type": "integer",
+                "description": "Minutes a week past which work is overtime."
+              },
+              "daily": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Minutes a day past which work is overtime."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "week": {
+            "type": "object",
+            "required": [
+              "starts",
+              "workingDays",
+              "dayMinutes"
+            ],
+            "properties": {
+              "starts": {
+                "type": "integer",
+                "description": "0 for Monday to 6 for Sunday."
+              },
+              "workingDays": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "dayMinutes": {
+                "type": "integer"
+              }
+            }
+          },
+          "timer": {
+            "type": "object",
+            "required": [
+              "roundTo",
+              "maxMinutes"
+            ],
+            "properties": {
+              "roundTo": {
+                "type": "integer"
+              },
+              "maxMinutes": {
+                "type": "integer"
+              }
+            }
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          }
+        }
+      },
+      "Summary": {
+        "type": "object",
+        "required": [
+          "week",
+          "timer",
+          "returned",
+          "toApprove",
+          "overBudget",
+          "billable"
+        ],
+        "properties": {
+          "week": {
+            "type": "object",
+            "required": [
+              "week",
+              "state",
+              "minutes",
+              "expected",
+              "overtime"
+            ],
+            "properties": {
+              "week": {
+                "type": "string",
+                "format": "date",
+                "examples": [
+                  "2026-11-02"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "submitted",
+                  "approved",
+                  "returned"
+                ]
+              },
+              "minutes": {
+                "type": "integer"
+              },
+              "expected": {
+                "type": "integer"
+              },
+              "overtime": {
+                "type": "integer"
+              }
+            }
+          },
+          "timer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "returned": {
+            "type": "integer",
+            "description": "The caller's weeks sent back."
+          },
+          "toApprove": {
+            "type": "integer",
+            "description": "Weeks waiting for the caller's approval."
+          },
+          "overBudget": {
+            "type": "integer",
+            "description": "Active projects near or over their budget; 0 below the viewer role."
+          },
+          "billable": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "minutes",
+                  "amount"
+                ],
+                "properties": {
+                  "minutes": {
+                    "type": "integer",
+                    "description": "In minutes."
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "description": "In kuruş."
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Person": {
+        "type": "object",
+        "required": [
+          "email",
+          "name",
+          "employeeId",
+          "department",
+          "manager",
+          "source",
+          "member",
+          "limits"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "employeeId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "manager": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "hr",
+              "file"
+            ]
+          },
+          "member": {
+            "type": "boolean",
+            "description": "Whether they are a member of Time."
+          },
+          "limits": {
+            "type": "object",
+            "required": [
+              "weekly",
+              "daily"
+            ],
+            "properties": {
+              "weekly": {
+                "type": "integer",
+                "description": "Minutes a week past which work is overtime."
+              },
+              "daily": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Minutes a day past which work is overtime."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "Timer": {
+        "type": "object",
+        "required": [
+          "project",
+          "task",
+          "note",
+          "startedAt",
+          "minutes"
+        ],
+        "properties": {
+          "project": {
+            "type": "object",
+            "required": [
+              "id",
+              "code",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "task": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "minutes": {
+            "type": "integer",
+            "description": "Running so far."
+          }
+        }
+      },
+      "TimerState": {
+        "type": "object",
+        "required": [
+          "running"
+        ],
+        "properties": {
+          "running": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stopped": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Entry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Entry": {
+        "type": "object",
+        "required": [
+          "id",
+          "person",
+          "date",
+          "week",
+          "project",
+          "task",
+          "minutes",
+          "note",
+          "billable",
+          "source",
+          "startedAt",
+          "endedAt",
+          "state",
+          "locked",
+          "invoiced"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "person": {
+            "type": "object",
+            "required": [
+              "email",
+              "name"
+            ],
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "week": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "project": {
+            "type": "object",
+            "required": [
+              "id",
+              "code",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "task": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "billable": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "timer",
+              "sheet",
+              "manual",
+              "import"
+            ]
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "endedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "submitted",
+              "approved",
+              "returned"
+            ]
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "Its month is locked."
+          },
+          "invoiced": {
+            "type": "boolean",
+            "description": "Invoices took it; it no longer changes."
+          }
+        }
+      },
+      "Sheet": {
+        "type": "object",
+        "required": [
+          "id",
+          "person",
+          "week",
+          "previous",
+          "next",
+          "state",
+          "reopened",
+          "approver",
+          "comment",
+          "days",
+          "rows",
+          "lastWeekRows",
+          "entries",
+          "totals",
+          "history",
+          "canEdit",
+          "canSubmit",
+          "canWithdraw",
+          "canDecide"
+        ],
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "person": {
+            "type": "object",
+            "required": [
+              "email",
+              "name"
+            ],
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "week": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "previous": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "next": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "submitted",
+              "approved",
+              "returned"
+            ]
+          },
+          "reopened": {
+            "type": "boolean",
+            "description": "Changed after it was approved: it needs approving again."
+          },
+          "approver": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "email",
+                  "name"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "weekday",
+                "working",
+                "minutes",
+                "expected",
+                "holiday",
+                "leave",
+                "locked"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "examples": [
+                    "2026-11-02"
+                  ]
+                },
+                "weekday": {
+                  "type": "integer"
+                },
+                "working": {
+                  "type": "boolean"
+                },
+                "minutes": {
+                  "type": "integer"
+                },
+                "expected": {
+                  "type": "integer"
+                },
+                "holiday": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "name",
+                        "half"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "object",
+                          "required": [
+                            "en",
+                            "tr",
+                            "de"
+                          ],
+                          "properties": {
+                            "en": {
+                              "type": "string"
+                            },
+                            "tr": {
+                              "type": "string"
+                            },
+                            "de": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "half": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "leave": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "minutes",
+                        "type",
+                        "name"
+                      ],
+                      "properties": {
+                        "minutes": {
+                          "type": "integer"
+                        },
+                        "type": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "name": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "required": [
+                                "en",
+                                "tr",
+                                "de"
+                              ],
+                              "properties": {
+                                "en": {
+                                  "type": "string"
+                                },
+                                "tr": {
+                                  "type": "string"
+                                },
+                                "de": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "locked": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "project",
+                "task",
+                "billable",
+                "minutes",
+                "notes"
+              ],
+              "properties": {
+                "project": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "code",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "task": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "billable": {
+                  "type": "boolean"
+                },
+                "minutes": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "lastWeekRows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "project",
+                "task"
+              ],
+              "properties": {
+                "project": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "code",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "task": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Entry"
+            }
+          },
+          "totals": {
+            "type": "object",
+            "required": [
+              "minutes",
+              "billableMinutes",
+              "overtime",
+              "overtimeBy",
+              "holiday",
+              "leave",
+              "expected"
+            ],
+            "properties": {
+              "minutes": {
+                "type": "integer",
+                "description": "Worked."
+              },
+              "billableMinutes": {
+                "type": "integer",
+                "description": "In minutes."
+              },
+              "overtime": {
+                "type": "integer",
+                "description": "Over the weekly limit, or over the daily limit on each day, whichever is more."
+              },
+              "overtimeBy": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "weekly",
+                  "daily"
+                ]
+              },
+              "holiday": {
+                "type": "integer",
+                "description": "Worked on public holidays: paid at the holiday rate and left out of the weekly limit."
+              },
+              "leave": {
+                "type": "integer",
+                "description": "Leave from HR."
+              },
+              "expected": {
+                "type": "integer",
+                "description": "Working days' hours, less holidays and leave."
+              }
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "at",
+                "by",
+                "action",
+                "text"
+              ],
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "by": {
+                  "type": "string"
+                },
+                "action": {
+                  "type": "string"
+                },
+                "text": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "canSubmit": {
+            "type": "boolean"
+          },
+          "canWithdraw": {
+            "type": "boolean"
+          },
+          "canDecide": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Week": {
+        "type": "object",
+        "required": [
+          "id",
+          "person",
+          "week",
+          "state",
+          "reopened",
+          "approver",
+          "submittedAt",
+          "decidedAt",
+          "decidedBy",
+          "comment",
+          "minutes",
+          "billableMinutes",
+          "overtime",
+          "overtimeBy",
+          "holiday",
+          "leave",
+          "expected",
+          "canDecide"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "person": {
+            "type": "object",
+            "required": [
+              "email",
+              "name",
+              "department"
+            ],
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "department": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "week": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "submitted",
+              "approved",
+              "returned"
+            ]
+          },
+          "reopened": {
+            "type": "boolean"
+          },
+          "approver": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "email",
+                  "name"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submittedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decidedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decidedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minutes": {
+            "type": "integer",
+            "description": "Worked."
+          },
+          "billableMinutes": {
+            "type": "integer",
+            "description": "In minutes."
+          },
+          "overtime": {
+            "type": "integer",
+            "description": "Over the weekly limit, or over the daily limit on each day, whichever is more."
+          },
+          "overtimeBy": {
+            "type": "string",
+            "enum": [
+              "none",
+              "weekly",
+              "daily"
+            ]
+          },
+          "holiday": {
+            "type": "integer",
+            "description": "Worked on public holidays: paid at the holiday rate and left out of the weekly limit."
+          },
+          "leave": {
+            "type": "integer",
+            "description": "Leave from HR."
+          },
+          "expected": {
+            "type": "integer",
+            "description": "Working days' hours, less holidays and leave."
+          },
+          "canDecide": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Approvals": {
+        "type": "object",
+        "required": [
+          "waiting",
+          "decided"
+        ],
+        "properties": {
+          "waiting": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Week"
+            }
+          },
+          "decided": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Week"
+            }
+          }
+        }
+      },
+      "Team": {
+        "type": "object",
+        "required": [
+          "week",
+          "previous",
+          "next",
+          "people"
+        ],
+        "properties": {
+          "week": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "previous": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "next": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "person",
+                "week",
+                "state",
+                "reopened",
+                "approver",
+                "late",
+                "minutes",
+                "billableMinutes",
+                "overtime",
+                "overtimeBy",
+                "holiday",
+                "leave",
+                "expected",
+                "canDecide"
+              ],
+              "properties": {
+                "id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "person": {
+                  "type": "object",
+                  "required": [
+                    "email",
+                    "name",
+                    "department"
+                  ],
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "department": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "name"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "week": {
+                  "type": "string",
+                  "format": "date",
+                  "examples": [
+                    "2026-11-02"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "submitted",
+                    "approved",
+                    "returned"
+                  ]
+                },
+                "reopened": {
+                  "type": "boolean"
+                },
+                "approver": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "email",
+                        "name"
+                      ],
+                      "properties": {
+                        "email": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "late": {
+                  "type": "boolean",
+                  "description": "Not sent approvals.late_after days after the week ended."
+                },
+                "minutes": {
+                  "type": "integer",
+                  "description": "Worked."
+                },
+                "billableMinutes": {
+                  "type": "integer",
+                  "description": "In minutes."
+                },
+                "overtime": {
+                  "type": "integer",
+                  "description": "Over the weekly limit, or over the daily limit on each day, whichever is more."
+                },
+                "overtimeBy": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "weekly",
+                    "daily"
+                  ]
+                },
+                "holiday": {
+                  "type": "integer",
+                  "description": "Worked on public holidays: paid at the holiday rate and left out of the weekly limit."
+                },
+                "leave": {
+                  "type": "integer",
+                  "description": "Leave from HR."
+                },
+                "expected": {
+                  "type": "integer",
+                  "description": "Working days' hours, less holidays and leave."
+                },
+                "canDecide": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Customer": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "taxId",
+          "email",
+          "crmCompany",
+          "source",
+          "archived",
+          "projects",
+          "invoiceable",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "taxId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "crmCompany": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "crm"
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "projects": {
+            "type": "integer"
+          },
+          "invoiceable": {
+            "type": "boolean",
+            "description": "Invoices can find them: by CRM's company, the tax number or the email."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Task": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "billable",
+          "archived"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "billable": {
+            "type": "boolean"
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Project": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "customer",
+          "status",
+          "billable",
+          "source",
+          "crmDeal",
+          "starts",
+          "ends",
+          "note",
+          "tasks",
+          "open",
+          "canLog",
+          "rate",
+          "members",
+          "budget",
+          "used",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "description": "What Expenses and the CSV name it by.",
+            "examples": [
+              "acme-rollout"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "customer": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ]
+          },
+          "billable": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "crm"
+            ]
+          },
+          "crmDeal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "starts": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "examples": [
+                  "2026-11-02"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ends": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "examples": [
+                  "2026-11-02"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Task"
+            }
+          },
+          "open": {
+            "type": "boolean",
+            "description": "Open to everyone; otherwise only to its members."
+          },
+          "canLog": {
+            "type": "boolean",
+            "description": "The caller may record time on it."
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "description": "Kuruş an hour; null for the person's rate or the file's. Null below the viewer role."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "email",
+                "name",
+                "rate"
+              ],
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "rate": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "minutes",
+                  "amount",
+                  "alert",
+                  "used",
+                  "state"
+                ],
+                "properties": {
+                  "minutes": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "amount": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "description": "In kuruş."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "alert": {
+                    "type": "integer",
+                    "description": "The percent of the budget at which it is near."
+                  },
+                  "used": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "description": "The percent used."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "ok",
+                      "near",
+                      "over"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "used": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "minutes",
+                  "billableMinutes",
+                  "amount",
+                  "uninvoiced"
+                ],
+                "properties": {
+                  "minutes": {
+                    "type": "integer"
+                  },
+                  "billableMinutes": {
+                    "type": "integer"
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "description": "In kuruş."
+                  },
+                  "uninvoiced": {
+                    "type": "integer",
+                    "description": "In kuruş."
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ProjectDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Project"
+          },
+          {
+            "type": "object",
+            "required": [
+              "byPerson",
+              "byTask",
+              "byMonth",
+              "spent"
+            ],
+            "properties": {
+              "byPerson": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "email",
+                    "name",
+                    "minutes",
+                    "billableMinutes",
+                    "amount"
+                  ],
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "minutes": {
+                      "type": "integer"
+                    },
+                    "billableMinutes": {
+                      "type": "integer"
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "description": "In kuruş."
+                    }
+                  }
+                }
+              },
+              "byTask": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "minutes",
+                    "billableMinutes"
+                  ],
+                  "properties": {
+                    "id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "minutes": {
+                      "type": "integer"
+                    },
+                    "billableMinutes": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "byMonth": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "month",
+                    "minutes",
+                    "billableMinutes"
+                  ],
+                  "properties": {
+                    "month": {
+                      "type": "string"
+                    },
+                    "minutes": {
+                      "type": "integer"
+                    },
+                    "billableMinutes": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "spent": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "total",
+                      "count",
+                      "at"
+                    ],
+                    "properties": {
+                      "total": {
+                        "type": "integer",
+                        "description": "What Expenses says was spent on it."
+                      },
+                      "count": {
+                        "type": "integer"
+                      },
+                      "at": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "Report": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "by",
+          "currency",
+          "totals",
+          "groups"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "project",
+              "customer",
+              "person",
+              "task",
+              "day",
+              "week",
+              "month"
+            ]
+          },
+          "currency": {
+            "const": "TRY"
+          },
+          "totals": {
+            "type": "object",
+            "required": [
+              "minutes",
+              "billableMinutes",
+              "amount",
+              "approvedMinutes"
+            ],
+            "properties": {
+              "minutes": {
+                "type": "integer"
+              },
+              "billableMinutes": {
+                "type": "integer"
+              },
+              "amount": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Null below the viewer role."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "approvedMinutes": {
+                "type": "integer"
+              }
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "minutes",
+                "billableMinutes",
+                "amount",
+                "approvedMinutes"
+              ],
+              "properties": {
+                "id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "minutes": {
+                  "type": "integer"
+                },
+                "billableMinutes": {
+                  "type": "integer"
+                },
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "description": "In kuruş."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "approvedMinutes": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Overtime": {
+        "type": "object",
+        "required": [
+          "year",
+          "months",
+          "cap",
+          "people"
+        ],
+        "properties": {
+          "year": {
+            "type": "string"
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cap": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "description": "overtime.yearly_cap."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "email",
+                "name",
+                "total",
+                "overCap",
+                "months"
+              ],
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "integer",
+                  "description": "Approved overtime this year."
+                },
+                "overCap": {
+                  "type": "boolean"
+                },
+                "months": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "month",
+                      "overtime",
+                      "pending",
+                      "holiday"
+                    ],
+                    "properties": {
+                      "month": {
+                        "type": "string"
+                      },
+                      "overtime": {
+                        "type": "integer"
+                      },
+                      "pending": {
+                        "type": "integer"
+                      },
+                      "holiday": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ImportResult": {
+        "type": "object",
+        "required": [
+          "dryRun",
+          "added",
+          "duplicates",
+          "skipped",
+          "errors"
+        ],
+        "properties": {
+          "dryRun": {
+            "type": "boolean"
+          },
+          "added": {
+            "type": "integer"
+          },
+          "duplicates": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "integer"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "line",
+                "message"
+              ],
+              "properties": {
+                "line": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ImportList": {
+        "type": "object",
+        "required": [
+          "imports"
+        ],
+        "properties": {
+          "imports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "filename",
+                "by",
+                "at",
+                "added",
+                "duplicates",
+                "skipped"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "filename": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "by": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "added": {
+                  "type": "integer"
+                },
+                "duplicates": {
+                  "type": "integer"
+                },
+                "skipped": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Month": {
+        "type": "object",
+        "required": [
+          "month",
+          "locked",
+          "minutes",
+          "weeks"
+        ],
+        "properties": {
+          "month": {
+            "type": "string",
+            "examples": [
+              "2026-10"
+            ]
+          },
+          "locked": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "at",
+                  "by",
+                  "reason"
+                ],
+                "properties": {
+                  "at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "by": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "payroll",
+                      "manual",
+                      "auto"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "weeks": {
+            "type": "object",
+            "required": [
+              "approved",
+              "submitted",
+              "open"
+            ],
+            "properties": {
+              "approved": {
+                "type": "integer"
+              },
+              "submitted": {
+                "type": "integer"
+              },
+              "open": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "Billing": {
+        "type": "object",
+        "required": [
+          "month",
+          "currency",
+          "kdv",
+          "linked",
+          "auto",
+          "customers"
+        ],
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "currency": {
+            "const": "TRY"
+          },
+          "kdv": {
+            "type": "integer"
+          },
+          "linked": {
+            "type": "boolean",
+            "description": "Invoices is linked."
+          },
+          "auto": {
+            "type": "boolean",
+            "description": "Approved weeks' billable hours go to Invoices by themselves (invoices.send: approved)."
+          },
+          "customers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "customer",
+                "ready",
+                "waiting",
+                "sent",
+                "projects"
+              ],
+              "properties": {
+                "customer": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "name",
+                        "invoiceable"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "invoiceable": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ready": {
+                  "type": "object",
+                  "required": [
+                    "minutes",
+                    "amount"
+                  ],
+                  "properties": {
+                    "minutes": {
+                      "type": "integer",
+                      "description": "In minutes."
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "description": "In kuruş."
+                    }
+                  }
+                },
+                "waiting": {
+                  "type": "object",
+                  "required": [
+                    "minutes",
+                    "amount"
+                  ],
+                  "properties": {
+                    "minutes": {
+                      "type": "integer",
+                      "description": "In minutes."
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "description": "In kuruş."
+                    }
+                  }
+                },
+                "sent": {
+                  "type": "object",
+                  "required": [
+                    "minutes",
+                    "amount"
+                  ],
+                  "properties": {
+                    "minutes": {
+                      "type": "integer",
+                      "description": "In minutes."
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "description": "In kuruş."
+                    }
+                  }
+                },
+                "projects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "code",
+                      "name",
+                      "minutes",
+                      "amount"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "minutes": {
+                        "type": "integer"
+                      },
+                      "amount": {
+                        "type": "integer",
+                        "description": "In kuruş."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "BillingSent": {
+        "type": "object",
+        "required": [
+          "sent",
+          "added",
+          "existing",
+          "skipped"
+        ],
+        "properties": {
+          "sent": {
+            "type": "integer",
+            "description": "Entries sent."
+          },
+          "added": {
+            "type": "integer"
+          },
+          "existing": {
+            "type": "integer",
+            "description": "Entries Invoices had already."
+          },
+          "skipped": {
+            "type": "integer",
+            "description": "Entries of customers Invoices cannot find yet: no CRM company, tax number or email."
+          }
+        }
+      },
+      "Payroll": {
+        "type": "object",
+        "required": [
+          "month",
+          "from",
+          "to",
+          "locked",
+          "rates",
+          "people"
+        ],
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-02"
+            ]
+          },
+          "locked": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "at",
+                  "by",
+                  "reason"
+                ],
+                "properties": {
+                  "at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "by": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "payroll",
+                      "manual",
+                      "auto"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rates": {
+            "type": "object",
+            "required": [
+              "overtime",
+              "holiday"
+            ],
+            "properties": {
+              "overtime": {
+                "type": "number",
+                "description": "Percent."
+              },
+              "holiday": {
+                "type": "number",
+                "description": "Percent."
+              }
+            }
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "email",
+                "name",
+                "employeeId",
+                "department",
+                "minutes",
+                "overtime",
+                "holiday",
+                "pending",
+                "pendingOvertime",
+                "approved",
+                "leave",
+                "weeks"
+              ],
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "employeeId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "department": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "minutes": {
+                  "type": "integer",
+                  "description": "Approved minutes worked in the month, holidays included."
+                },
+                "overtime": {
+                  "type": "integer",
+                  "description": "Approved overtime of the weeks that end in the month."
+                },
+                "holiday": {
+                  "type": "integer",
+                  "description": "Of minutes, those on public holidays."
+                },
+                "pending": {
+                  "type": "integer",
+                  "description": "Worked in the month in weeks not yet approved."
+                },
+                "pendingOvertime": {
+                  "type": "integer"
+                },
+                "approved": {
+                  "type": "boolean",
+                  "description": "Every week with time in the month is approved."
+                },
+                "leave": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "date",
+                      "minutes",
+                      "type"
+                    ],
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "format": "date",
+                        "examples": [
+                          "2026-11-02"
+                        ]
+                      },
+                      "minutes": {
+                        "type": "integer"
+                      },
+                      "type": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "weeks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "week",
+                      "state",
+                      "minutes",
+                      "overtime",
+                      "holiday"
+                    ],
+                    "properties": {
+                      "week": {
+                        "type": "string",
+                        "format": "date",
+                        "examples": [
+                          "2026-11-02"
+                        ]
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "open",
+                          "submitted",
+                          "approved",
+                          "returned"
+                        ]
+                      },
+                      "minutes": {
+                        "type": "integer"
+                      },
+                      "overtime": {
+                        "type": "integer"
+                      },
+                      "holiday": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

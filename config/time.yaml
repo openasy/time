@@ -1,0 +1,61 @@
+# Time's settings. This file is the only place they are changed; a change is picked up within a minute, and a file with
+# a mistake leaves the last good one in place. Customers, projects and time are kept in the UI.
+time_zone: Europe/Istanbul
+
+# The working week: the day a sheet starts, the working days, and a working day's hours (what a day of leave counts).
+week:
+  starts: monday
+  working_days: [mon, tue, wed, thu, fri]
+  day: 9h
+
+# The timer rounds up to this, and stops itself after max if it is left running.
+timer: { round_to: 15m, max: 12h }
+
+# Overtime: work over the weekly limit, or over the daily limit on each day, whichever is more (İş Kanunu md. 41 and
+# 63: 45 hours a week, 11 a day). rate and holiday_rate are what Payroll pays it at; yearly_cap flags whoever passes it.
+# Working-time law decides overtime; these rules are yours to set.
+overtime:
+  weekly: 45h
+  daily: 11h
+  rate: 150%
+  holiday_rate: 200%
+  yearly_cap: 270h
+  departments:
+    support: { weekly: 40h }
+  # people: { intern@example.com: { weekly: 30h } }
+
+# Who approves a week: the person's manager from HR (or people below). Without one, these members do, and any editor.
+# A week not sent this many days after it ends is shown late.
+approvals:
+  fallback: [ops@example.com]
+  late_after: 3d
+
+# A month locks itself this many days after it ends, if Payroll has not locked it when it ran. Leave it out for never.
+locking: { after: 10d }
+
+# What an hour is billed at, in TRY, unless the project or the person on it sets their own, and the KDV on invoices.
+billing:
+  rate: 1500
+  kdv: 20%
+  people: { emily@example.com: 1800 }
+
+# The tasks a new project starts with.
+tasks: [Development, Meetings, Support, { name: Internal, billable: false }]
+
+departments:
+  sales: Sales
+  engineering: Engineering
+  support: Customer Support
+
+# Used until HR is linked: each person's department and manager.
+people:
+  ali@example.com: { name: Ali Demir, department: engineering, manager: emily@example.com, employee_id: "1042" }
+  emily@example.com: { name: Emily Clark, department: engineering, manager: ops@example.com, employee_id: "1007" }
+
+# The CSV export: Excel in Turkish reads ; and ,
+exports: { separator: ";", decimal: "," }
+
+# hr: { url: http://hr:8080, token: TIME_HR_TOKEN, every: 15m }                         # people, managers, leave, holidays
+# crm: { url: http://crm:8080, token: TIME_CRM_TOKEN, every: 60m, projects: won_deals } # customers, and a project a won deal
+# invoices: { url: http://invoices:8080, token: TIME_INVOICES_TOKEN, send: manual }    # billable hours; or send: approved
+# expenses: { url: http://expenses:8080, token: TIME_EXPENSES_TOKEN, every: 60m }       # what was spent on each project

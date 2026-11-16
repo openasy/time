@@ -1,0 +1,1839 @@
+{
+  "hr": {
+    "version": "0.1.1",
+    "operations": {
+      "GET /api/v1/employees": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "employees"
+                  ],
+                  "properties": {
+                    "employees": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Employee"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "GET /api/v1/absences": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "absences"
+                  ],
+                  "properties": {
+                    "absences": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Absence"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "GET /api/v1/holidays": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "holidays"
+                  ],
+                  "properties": {
+                    "holidays": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Holiday"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "Employee": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "firstName",
+            "lastName",
+            "preferredName",
+            "workEmail",
+            "status",
+            "startDate",
+            "department",
+            "position",
+            "manager",
+            "location",
+            "reports",
+            "parts",
+            "can",
+            "createdAt",
+            "updatedAt"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "firstName": {
+              "type": "string"
+            },
+            "lastName": {
+              "type": "string"
+            },
+            "preferredName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "workEmail": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "upcoming",
+                "active",
+                "left"
+              ]
+            },
+            "startDate": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-12-01"
+              ]
+            },
+            "department": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "position": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "title"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "manager": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reports": {
+              "type": "integer",
+              "description": "People who report to them directly."
+            },
+            "parts": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "work",
+                  "personal",
+                  "pay",
+                  "documents",
+                  "leave"
+                ]
+              },
+              "description": "The parts of this record the caller reads, besides the directory."
+            },
+            "work": {
+              "type": "object",
+              "required": [
+                "number",
+                "employmentType",
+                "serviceStart",
+                "probationEnd",
+                "contract",
+                "contractEnd",
+                "endDate",
+                "endReason"
+              ],
+              "properties": {
+                "number": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "employmentType": {
+                  "type": "string",
+                  "enum": [
+                    "full_time",
+                    "part_time",
+                    "intern",
+                    "contractor"
+                  ]
+                },
+                "serviceStart": {
+                  "type": "string",
+                  "format": "date",
+                  "examples": [
+                    "2026-12-01"
+                  ]
+                },
+                "probationEnd": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "examples": [
+                        "2026-12-01"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "contract": {
+                  "type": "string",
+                  "enum": [
+                    "indefinite",
+                    "fixed"
+                  ]
+                },
+                "contractEnd": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "examples": [
+                        "2026-12-01"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "endDate": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "examples": [
+                        "2026-12-01"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "endReason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "personal": {
+              "type": "object",
+              "required": [
+                "birthDate",
+                "gender",
+                "maritalStatus",
+                "nationalId",
+                "nationality",
+                "phone",
+                "personalEmail",
+                "address",
+                "emergencyContact"
+              ],
+              "properties": {
+                "birthDate": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "examples": [
+                        "2026-12-01"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "gender": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "female",
+                        "male",
+                        "other"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maritalStatus": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "single",
+                        "married",
+                        "divorced",
+                        "widowed"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "nationalId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "T.C. kimlik no, checked by its check digits, or another national id. Masked here, such as 104•••••846; GET /api/v1/employees/{id}/national-id reads the whole number, and that read is logged."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "nationality": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "phone": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "personalEmail": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "address": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "emergencyContact": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "name",
+                        "relation",
+                        "phone"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "relation": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "phone": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "pay": {
+              "type": "object",
+              "required": [
+                "iban",
+                "bankName",
+                "current"
+              ],
+              "properties": {
+                "iban": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "bankName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "current": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "from",
+                        "amount",
+                        "currency",
+                        "period",
+                        "createdAt",
+                        "createdBy"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "from": {
+                          "type": "string",
+                          "format": "date",
+                          "examples": [
+                            "2026-12-01"
+                          ]
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "In the currency's units, gross unless your payroll says otherwise."
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "period": {
+                          "type": "string",
+                          "enum": [
+                            "month",
+                            "hour",
+                            "year"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "createdBy": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "identity": {
+              "type": "object",
+              "required": [
+                "linked",
+                "accountId",
+                "state",
+                "error",
+                "at"
+              ],
+              "properties": {
+                "linked": {
+                  "type": "boolean"
+                },
+                "accountId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "state": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "disabled"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "error": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "can": {
+              "type": "object",
+              "required": [
+                "edit",
+                "editContact",
+                "delete"
+              ],
+              "properties": {
+                "edit": {
+                  "type": "boolean"
+                },
+                "editContact": {
+                  "type": "boolean"
+                },
+                "delete": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "Problem": {
+          "type": "object",
+          "required": [
+            "type",
+            "title",
+            "status",
+            "code"
+          ],
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "status": {
+              "type": "integer"
+            },
+            "code": {
+              "type": "string"
+            },
+            "detail": {
+              "type": "string"
+            }
+          }
+        },
+        "Absence": {
+          "type": "object",
+          "required": [
+            "id",
+            "employee",
+            "startDate",
+            "endDate",
+            "startHalf",
+            "endHalf",
+            "status",
+            "type",
+            "typeName"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "employee": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "workEmail",
+                "departmentId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "workEmail": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "departmentId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "startDate": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-12-01"
+              ]
+            },
+            "endDate": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-12-01"
+              ]
+            },
+            "startHalf": {
+              "type": "boolean"
+            },
+            "endHalf": {
+              "type": "boolean"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "approved",
+                "pending"
+              ]
+            },
+            "type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "typeName": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "de",
+                    "tr"
+                  ],
+                  "properties": {
+                    "en": {
+                      "type": "string"
+                    },
+                    "de": {
+                      "type": "string"
+                    },
+                    "tr": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "Holiday": {
+          "type": "object",
+          "required": [
+            "date",
+            "name",
+            "half"
+          ],
+          "properties": {
+            "date": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-12-01"
+              ]
+            },
+            "name": {
+              "type": "object",
+              "required": [
+                "en",
+                "de",
+                "tr"
+              ],
+              "properties": {
+                "en": {
+                  "type": "string"
+                },
+                "de": {
+                  "type": "string"
+                },
+                "tr": {
+                  "type": "string"
+                }
+              }
+            },
+            "half": {
+              "type": "boolean",
+              "description": "Only the afternoon is off: leave on it takes half a day."
+            }
+          }
+        }
+      },
+      "responses": {
+        "Problem": {
+          "description": "A problem (RFC 9457).",
+          "content": {
+            "application/problem+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Problem"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "crm": {
+    "version": "0.1.1",
+    "operations": {
+      "GET /api/v1/companies": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "GET /api/v1/deals": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "CompanyList": {
+          "type": "object",
+          "required": [
+            "companies"
+          ],
+          "properties": {
+            "companies": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Company"
+              }
+            }
+          }
+        },
+        "Company": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "domain",
+            "sector",
+            "city",
+            "plan",
+            "planRenews",
+            "users",
+            "owner",
+            "contacts",
+            "openDeals",
+            "openValue",
+            "createdAt",
+            "updatedAt",
+            "canEdit"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "domain": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sector": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "city": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "planRenews": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date",
+                  "examples": [
+                    "2026-11-28"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "users": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "owner": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "contacts": {
+              "type": "integer"
+            },
+            "openDeals": {
+              "type": "integer"
+            },
+            "openValue": {
+              "type": "number"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "canEdit": {
+              "type": "boolean",
+              "description": "Whether the caller may change it: admins always, editors when they own it or nobody does."
+            }
+          }
+        },
+        "Problem": {
+          "type": "object",
+          "required": [
+            "type",
+            "title",
+            "status",
+            "code"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": {
+              "type": "string"
+            },
+            "status": {
+              "type": "integer"
+            },
+            "code": {
+              "type": "string",
+              "description": "Stable; match on this.",
+              "enum": [
+                "invalid-token",
+                "invalid-json",
+                "invalid-body",
+                "forbidden",
+                "not-found",
+                "conflict",
+                "not-linked",
+                "not-available",
+                "link-failed",
+                "rate-limited",
+                "payload-too-large",
+                "internal-error",
+                "unauthenticated",
+                "invalid-credentials",
+                "mfa-required",
+                "mfa-setup-required",
+                "cross-site"
+              ]
+            },
+            "detail": {
+              "type": "string"
+            }
+          }
+        },
+        "DealList": {
+          "type": "object",
+          "required": [
+            "deals"
+          ],
+          "properties": {
+            "deals": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Deal"
+              }
+            }
+          }
+        },
+        "Deal": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "pipeline",
+            "stage",
+            "status",
+            "value",
+            "weighted",
+            "currency",
+            "company",
+            "contact",
+            "owner",
+            "expectedClose",
+            "forecastMonth",
+            "overdue",
+            "source",
+            "sourceName",
+            "sourceDetail",
+            "reason",
+            "reasonNote",
+            "closedAt",
+            "stageEnteredAt",
+            "lastActivityAt",
+            "quietDays",
+            "stale",
+            "staleAfter",
+            "createdAt",
+            "updatedAt",
+            "canEdit"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "pipeline": {
+              "type": "string"
+            },
+            "stage": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "probability",
+                "inFile"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "probability": {
+                  "type": "number",
+                  "description": "The share of the value the forecast counts: the stage's while open, 100 won, 0 lost."
+                },
+                "inFile": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "open",
+                "won",
+                "lost"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "description": "In the currency, without KDV."
+            },
+            "weighted": {
+              "type": "number",
+              "description": "value times the stage's probability."
+            },
+            "currency": {
+              "type": "string"
+            },
+            "company": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "contact": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "email"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "owner": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "expectedClose": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date",
+                  "examples": [
+                    "2026-11-28"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "forecastMonth": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "examples": [
+                    "2026-11"
+                  ],
+                  "description": "The month the forecast counts it in: when won, or its expected close (this month when that has passed); null for none."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "overdue": {
+              "type": "boolean"
+            },
+            "source": {
+              "type": "string"
+            },
+            "sourceName": {
+              "type": "string"
+            },
+            "sourceDetail": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reasonNote": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "closedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "stageEnteredAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "lastActivityAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "quietDays": {
+              "type": "integer"
+            },
+            "stale": {
+              "type": "boolean",
+              "description": "Open, and no activity for longer than its stage's stale_after."
+            },
+            "staleAfter": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "canEdit": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "responses": {
+        "Problem": {
+          "description": "A problem (RFC 9457).",
+          "content": {
+            "application/problem+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Problem"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "invoices": {
+    "version": "0.1.1",
+    "operations": {
+      "POST /api/v1/billable-items": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillableBatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillableResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "BillableBatch": {
+          "type": "object",
+          "required": [
+            "items"
+          ],
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "external_id",
+                  "customer",
+                  "date",
+                  "description",
+                  "quantity",
+                  "unitPrice"
+                ],
+                "properties": {
+                  "external_id": {
+                    "type": "string",
+                    "description": "The sender's id; the same one is taken once."
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "time when left out."
+                  },
+                  "customer": {
+                    "description": "{ taxId }, { email }, { crmCompany } or { id }, or a customer id."
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "examples": [
+                      "2026-11-09"
+                    ]
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "quantity": {
+                    "type": "number",
+                    "description": "Hours, or units of unit."
+                  },
+                  "unit": {
+                    "type": "string",
+                    "description": "HUR when left out."
+                  },
+                  "unitPrice": {
+                    "type": "integer",
+                    "description": "Minor units of the currency: kuruş for TRY. 4500050 is 45.000,50 TL."
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "kdvRate": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "BillableResult": {
+          "type": "object",
+          "required": [
+            "added",
+            "existing",
+            "items"
+          ],
+          "properties": {
+            "added": {
+              "type": "integer"
+            },
+            "existing": {
+              "type": "integer"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "Problem": {
+          "type": "object",
+          "required": [
+            "type",
+            "title",
+            "status",
+            "code"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": {
+              "type": "string"
+            },
+            "status": {
+              "type": "integer"
+            },
+            "code": {
+              "type": "string",
+              "description": "Stable; match on this.",
+              "enum": [
+                "invalid-token",
+                "invalid-json",
+                "invalid-body",
+                "forbidden",
+                "not-found",
+                "conflict",
+                "not-linked",
+                "link-failed",
+                "rate-limited",
+                "payload-too-large",
+                "internal-error",
+                "unauthenticated",
+                "invalid-credentials",
+                "mfa-required",
+                "mfa-setup-required",
+                "cross-site"
+              ]
+            },
+            "detail": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "responses": {
+        "Problem": {
+          "description": "A problem (RFC 9457).",
+          "content": {
+            "application/problem+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Problem"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "expenses": {
+    "version": "0.1.0",
+    "operations": {
+      "GET /api/v1/project-costs": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectCosts"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "ProjectCosts": {
+          "type": "object",
+          "required": [
+            "from",
+            "to",
+            "currency",
+            "projects"
+          ],
+          "properties": {
+            "from": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-10-30"
+              ]
+            },
+            "to": {
+              "type": "string",
+              "format": "date",
+              "examples": [
+                "2026-10-30"
+              ]
+            },
+            "currency": {
+              "const": "TRY"
+            },
+            "projects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name",
+                  "total",
+                  "kdv",
+                  "net",
+                  "count",
+                  "categories"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "total": {
+                    "type": "integer",
+                    "description": "In kuruş."
+                  },
+                  "kdv": {
+                    "type": "integer",
+                    "description": "In kuruş."
+                  },
+                  "net": {
+                    "type": "integer",
+                    "description": "In kuruş."
+                  },
+                  "count": {
+                    "type": "integer"
+                  },
+                  "categories": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "name",
+                        "amount"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "description": "In kuruş."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Problem": {
+          "type": "object",
+          "required": [
+            "type",
+            "title",
+            "status",
+            "code"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "format": "uri"
+            },
+            "title": {
+              "type": "string"
+            },
+            "status": {
+              "type": "integer"
+            },
+            "code": {
+              "type": "string",
+              "description": "Stable; match on this.",
+              "enum": [
+                "invalid-token",
+                "invalid-json",
+                "invalid-body",
+                "forbidden",
+                "not-found",
+                "conflict",
+                "not-available",
+                "link-failed",
+                "rate-limited",
+                "payload-too-large",
+                "unsupported-media-type",
+                "internal-error",
+                "unauthenticated",
+                "invalid-credentials",
+                "mfa-required",
+                "mfa-setup-required",
+                "cross-site"
+              ]
+            },
+            "detail": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "responses": {
+        "Problem": {
+          "description": "A problem (RFC 9457).",
+          "content": {
+            "application/problem+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Problem"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
