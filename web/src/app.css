@@ -1,0 +1,72 @@
+/* The few layouts this product needs that @openasy/ui's prebuilt styles do not include. Colours stay in the library's tokens. */
+
+.tm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tm-halves,
+.tm-side,
+.tm-form2 {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) {
+  .tm-form2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tm-span2 {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1280px) {
+  .tm-halves {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .tm-side {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+.tm-settings-list {
+  grid-template-columns: minmax(120px, 40%) minmax(0, 1fr);
+  margin: 0;
+}
+
+.tm-code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tm-icon {
+  display: inline-flex;
+}
+.tm-icon svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* An amount and its currency on one row: the amount takes the room, the currency what its code needs. */
+.tm-amount {
+  grid-template-columns: minmax(0, 1fr) 6rem;
+}
+
+/* The timer's fields: one column on a phone, four in a row on a wider screen. */
+.tm-timer {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .tm-timer {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.6fr) auto;
+  }
+}
+
+/* The week's sheet: the first column takes what the names need, each day the same. */
+.tm-sheet th:first-child {
+  width: 30%;
+  max-width: 16rem;
+}
+.tm-cell:focus {
+  outline: 2px solid var(--color-accent, currentColor);
+  outline-offset: -1px;
+}
