@@ -107,12 +107,12 @@ export function TimerBar({
 type Row = { project: ProjectRef; task: Ref | null; billable: boolean; minutes: number[] };
 const rowKey = (r: { project: ProjectRef; task: Ref | null }) => `${r.project.id}:${r.task?.id ?? ""}`;
 
-function DayHead({ d, t, locale }: { d: Day; t: T; locale: string }) {
+function DayHead({ d, shown, t, locale }: { d: Day; shown: boolean; t: T; locale: string }) {
   const marks: ReactNode[] = [];
   if (d.holiday) marks.push(<span key="h">{d.holiday.name[locale as "en"] ?? d.holiday.name.en}</span>);
   if (d.leave) marks.push(<span key="l">{d.leave.name?.[locale as "en"] ?? t("week.leave")}</span>);
   return (
-    <th scope="col" className={`px-1.5 py-1.5 text-center text-2xs font-medium ${d.working ? "text-fg" : "text-fg-muted"}`}>
+    <th scope="col" data-off={!shown || undefined} className={`px-1.5 py-1.5 text-center text-2xs font-medium ${d.working ? "text-fg" : "text-fg-muted"}`}>
       <span className="block">{weekdayName(d.date, locale)}</span>
       <span className="block font-normal text-fg-muted">{shortDay(d.date, locale)}</span>
       {marks.length > 0 && <span className="block truncate font-normal text-warning-text">{marks}</span>}
@@ -149,12 +149,14 @@ function Cell({ value, label, disabled, onSave }: { value: number; label: string
 /** The week as a table: a row a project and task, a column a day, then each day's leave, total and expected hours. */
 export function SheetTable({
   sheet,
+  today,
   rows,
   editable,
   onCell,
   t,
 }: {
   sheet: Sheet;
+  today?: string;
   rows: Row[];
   editable: boolean;
   onCell?: (r: Row, day: Day, m: number) => Promise<boolean>;
@@ -162,16 +164,34 @@ export function SheetTable({
 }) {
   const [locale] = useLocalePreference();
   const label = t("week.sheet");
+  // A phone shows one day of the sheet at a time, today first; a wider screen shows the whole week.
+  const [picked, setPicked] = useState<string | null>(null);
+  const off = (d: Day) => (d.date === shown ? undefined : true);
+  const shown = sheet.days.find((d) => d.date === (picked ?? today))?.date ?? sheet.days[0]?.date;
   return (
     <div className="overflow-x-auto">
-      <table aria-label={label} className="tm-sheet w-full min-w-[720px] border-collapse text-sm">
+      <div role="group" aria-label={t("week.day")} className="tm-days border-b border-line px-2 py-2">
+        {sheet.days.map((d) => (
+          <button
+            key={d.date}
+            type="button"
+            aria-pressed={d.date === shown}
+            onClick={() => setPicked(d.date)}
+            className={`flex flex-col items-center rounded border px-0.5 py-1 text-2xs ${d.date === shown ? "border-accent text-fg" : "border-line text-fg-muted"}`}
+          >
+            <span className="font-medium">{weekdayName(d.date, locale)}</span>
+            <span className="font-mono">{d.minutes ? hm(d.minutes) : "–"}</span>
+          </button>
+        ))}
+      </div>
+      <table aria-label={label} className="tm-sheet w-full border-collapse text-sm">
         <thead>
           <tr className="border-b border-line">
             <th scope="col" className="px-2 py-1.5 text-start text-2xs font-medium text-fg-muted">
               {t("week.projectTask")}
             </th>
             {sheet.days.map((d) => (
-              <DayHead key={d.date} d={d} t={t} locale={locale} />
+              <DayHead key={d.date} d={d} shown={d.date === shown} t={t} locale={locale} />
             ))}
             <th scope="col" className="px-2 py-1.5 text-end text-2xs font-medium text-fg-muted">
               {t("week.total")}
@@ -195,7 +215,7 @@ export function SheetTable({
                 </span>
               </th>
               {sheet.days.map((d, i) => (
-                <td key={d.date} className="px-0.5 py-1">
+                <td key={d.date} data-off={off(d)} className="px-0.5 py-1">
                   <Cell
                     value={r.minutes[i] ?? 0}
                     label={t("week.cell", {
@@ -219,7 +239,7 @@ export function SheetTable({
                 {t("week.leaveRow")}
               </th>
               {sheet.days.map((d) => (
-                <td key={d.date} className="px-1 py-1 text-center font-mono text-2xs">
+                <td key={d.date} data-off={off(d)} className="px-1 py-1 text-center font-mono text-2xs">
                   {d.leave ? hm(d.leave.minutes) : d.holiday ? t("week.holidayShort") : ""}
                 </td>
               ))}
@@ -233,6 +253,7 @@ export function SheetTable({
             {sheet.days.map((d) => (
               <td
                 key={d.date}
+                data-off={off(d)}
                 className={`px-1 py-1.5 text-center font-mono text-xs ${d.expected && d.minutes > d.expected ? "text-warning-text" : "text-fg"}`}
               >
                 {hm(d.minutes)}
@@ -245,7 +266,7 @@ export function SheetTable({
               {t("week.expected")}
             </th>
             {sheet.days.map((d) => (
-              <td key={d.date} className="px-1 py-1 text-center font-mono text-2xs">
+              <td key={d.date} data-off={off(d)} className="px-1 py-1 text-center font-mono text-2xs">
                 {d.expected ? hm(d.expected) : "–"}
               </td>
             ))}
@@ -292,7 +313,7 @@ export function History({ sheet, t }: { sheet: Sheet; t: T }) {
           <li key={i} className="flex flex-wrap gap-x-2">
             <span className="text-fg-muted">{when(h.at, locale)}</span>
             <span className="text-fg">{t(`history.${h.action as "submitted"}`, { name: h.by })}</span>
-            {h.text && <span className="text-fg-muted">{h.text}</span>}
+            {h.text && <span className="text-fg-muted">{h.action === "submitted" ? t("history.to", { name: h.text }) : h.text}</span>}
           </li>
         ))}
       </ol>
@@ -428,7 +449,7 @@ export function WeekPage({ call, me, projects, summary, onChanged, day }: Ctx & 
           </span>
         }
       >
-        <SheetTable sheet={sheet} rows={rows} editable={sheet.canEdit} onCell={onCell} t={t} />
+        <SheetTable sheet={sheet} today={me.today} rows={rows} editable={sheet.canEdit} onCell={onCell} t={t} />
         {sheet.canEdit && (
           <div className="flex flex-wrap items-end gap-2 border-t border-line px-3 py-2.5">
             <div className="w-56">

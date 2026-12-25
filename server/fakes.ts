@@ -235,13 +235,14 @@ export async function startFakes({ port = 0, host = "127.0.0.1" }: { port?: numb
           }
           return send(res, 200, { added, existing, items: items.map((i) => `bill-${i.external_id}`) }, validators.billed);
         }
-        case "GET expenses/api/v1/project-costs":
-          return send(
-            res,
-            200,
-            { from: url.searchParams.get("from") ?? "2026-01-01", to: url.searchParams.get("to") ?? "2026-12-31", currency: "TRY", projects: state.costs },
-            validators.costs,
-          );
+        case "GET expenses/api/v1/project-costs": {
+          // As Expenses does: at most three years at a time. What the fake has was spent in 2026.
+          const from = url.searchParams.get("from") ?? "2026-01-01";
+          const to = url.searchParams.get("to") ?? "2026-12-31";
+          if (Date.parse(to) - Date.parse(from) > 3 * 366 * 86_400_000) return problem(res, 422, "validation", "A report covers at most three years.");
+          const spent = to >= "2026" && from < "2027";
+          return send(res, 200, { from, to, currency: "TRY", projects: spent ? state.costs : [] }, validators.costs);
+        }
       }
     } catch (err) {
       return problem(res, 500, "internal-error", String(err));

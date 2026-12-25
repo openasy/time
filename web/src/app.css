@@ -66,7 +66,40 @@
   width: 30%;
   max-width: 16rem;
 }
+.tm-days {
+  display: none;
+}
+@media (min-width: 640px) {
+  .tm-sheet {
+    min-width: 720px;
+  }
+}
+@media (max-width: 639px) {
+  .tm-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+  .tm-sheet [data-off] {
+    display: none;
+  }
+  .tm-sheet th:first-child {
+    width: 50%;
+  }
+  .tm-cell {
+    height: 2.25rem;
+    font-size: 1rem;
+  }
+}
 .tm-cell:focus {
   outline: 2px solid var(--color-accent, currentColor);
   outline-offset: -1px;
+}
+
+.tm-budget {
+  min-width: 6rem;
+}
+.tm-file:focus-within {
+  outline: 2px solid var(--oa-accent);
+  outline-offset: 1px;
 }

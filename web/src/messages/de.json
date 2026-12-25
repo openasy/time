@@ -67,7 +67,8 @@
     "withdrawn": "Zurückgezogen von {{name}}",
     "approved": "Genehmigt von {{name}}",
     "returned": "Zurückgeschickt von {{name}}",
-    "reopened": "Nach Genehmigung geändert von {{name}}"
+    "reopened": "Nach Genehmigung geändert von {{name}}",
+    "to": "An {{name}}"
   },
   "timer": {
     "title": "Stoppuhr",
@@ -130,7 +131,8 @@
     "copyRows_other": "Die {{count}} Zeilen der Vorwoche kopieren",
     "history": "Verlauf",
     "noPerson": "Sie sind noch nicht in HR oder in der Einstellungsdatei, daher hat niemand Sie als Mitarbeiter: ein Bearbeiter genehmigt Ihre Wochen.",
-    "limits": "Ihre Grenzen: {{weekly}} pro Woche, {{daily}} pro Tag; mehr sind Überstunden."
+    "limits": "Ihre Grenzen: {{weekly}} pro Woche, {{daily}} pro Tag; mehr sind Überstunden.",
+    "day": "Tag"
   },
   "approve": {
     "title": "Zu genehmigen",

@@ -169,7 +169,7 @@ export function BudgetBar({ budget, label }: { budget: Budget; label: string }) 
   const tone = BUDGET_TONE[budget.state];
   const color = tone === "danger" ? "bg-danger" : tone === "warning" ? "bg-warning" : "bg-success";
   return (
-    <span className="flex min-w-24 items-center gap-2">
+    <span className="tm-budget flex items-center gap-2">
       <span
         role="meter"
         aria-label={label}
@@ -188,7 +188,7 @@ export function BudgetBar({ budget, label }: { budget: Budget; label: string }) 
 /** A file input styled as a button. */
 export function FileButton({ label, accept, onFile, icon }: { label: string; accept: string; onFile: (f: File) => void; icon: ReactNode }) {
   return (
-    <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2.5 text-sm font-medium text-fg hover:bg-subtle focus-within:outline focus-within:outline-2 focus-within:outline-offset-1">
+    <label className="tm-file inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2.5 text-sm font-medium text-fg hover:bg-subtle">
       <span aria-hidden className="tm-icon">
         {icon}
       </span>

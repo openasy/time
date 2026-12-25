@@ -67,7 +67,8 @@
     "withdrawn": "{{name}} geri aldı",
     "approved": "{{name}} onayladı",
     "returned": "{{name}} geri gönderdi",
-    "reopened": "{{name}} onaydan sonra değiştirdi"
+    "reopened": "{{name}} onaydan sonra değiştirdi",
+    "to": "Onaylayacak: {{name}}"
   },
   "timer": {
     "title": "Zamanlayıcı",
@@ -130,7 +131,8 @@
     "copyRows_other": "Geçen haftanın {{count}} satırını kopyala",
     "history": "Geçmiş",
     "noPerson": "Henüz HR'de ya da ayar dosyasında yoksunuz, bu yüzden bir yöneticiniz yok: haftalarınızı bir düzenleyici onaylar.",
-    "limits": "Sınırlarınız: haftada {{weekly}}, günde {{daily}}; fazlası fazla mesaidir."
+    "limits": "Sınırlarınız: haftada {{weekly}}, günde {{daily}}; fazlası fazla mesaidir.",
+    "day": "Gün"
   },
   "approve": {
     "title": "Onay bekleyenler",

@@ -392,7 +392,8 @@ export function configWarnings(c: Config, environment: Record<string, string | u
   if (!c.hr)
     for (const p of c.people) if (p.manager && !members.includes(p.manager)) w.push(`people.${p.email}.manager: ${p.manager} is not a member of Time.`);
   for (const d of Object.keys(c.overtime.departments))
-    if (!c.hr && !c.departments.some((x) => x.id === d)) w.push(`overtime.departments.${d}: there is no such department under departments.`);
+    if (!c.departments.some((x) => x.id === d))
+      w.push(`overtime.departments.${d}: there is no such department under departments${c.hr ? "; list it there with the name HR gives it" : ""}.`);
   if (c.invoices && !c.billing.rate) w.push("billing.rate is not set: hours on projects without a rate of their own are sent to Invoices at 0.");
   return [...new Set(w)];
 }

@@ -8,11 +8,11 @@
 //   Without HR, the file's `people` are used and there is no leave on the sheet.
 // - CRM: customers from GET /api/v1/companies, and a project for each won deal from GET /api/v1/deals?status=won.
 // - Invoices: approved billable hours, POST /api/v1/billable-items (BillableBatch), each entry once by its id.
-// - Expenses: what was spent on each project, GET /api/v1/project-costs?from=&to=.
+// - Expenses: what was spent on each project, GET /api/v1/project-costs?from=&to=, the last ten years.
 //
 // Payroll is not called: it takes approved hours and overtime from GET /api/v1/payroll here, and locks the month it
 // ran with POST /api/v1/payroll/{month}/lock (see app.ts).
-import { isDay } from "./store.ts";
+import { addDays, isDay } from "./store.ts";
 
 export class LinkError extends Error {
   /** true when sending the same again gives the same answer: a refused body or token. */
@@ -268,15 +268,22 @@ export function expensesLink(o: { url: string; token: string | undefined; fetch?
   const f = o.fetch ?? fetch;
   return {
     async projectCosts(from, to) {
-      const body = obj(await request(f, `${o.url}/api/v1/project-costs?${new URLSearchParams({ from, to })}`, o.token, "Expenses"));
-      if (!Array.isArray(body?.projects)) throw new LinkError("Expenses' answer has no projects list.");
-      const out: ProjectCost[] = [];
-      for (const v of body.projects) {
-        const p = obj(v);
-        const code = str(p?.id, 64);
-        if (p && code && typeof p.total === "number") out.push({ code, total: Math.round(p.total), count: typeof p.count === "number" ? p.count : 0 });
+      // Expenses answers at most three years at a time: a longer range is read in parts and added up.
+      const out = new Map<string, ProjectCost>();
+      for (let start = from; start <= to; start = addDays(start, 1096)) {
+        const last = addDays(start, 1095);
+        const query = new URLSearchParams({ from: start, to: last < to ? last : to });
+        const body = obj(await request(f, `${o.url}/api/v1/project-costs?${query}`, o.token, "Expenses"));
+        if (!Array.isArray(body?.projects)) throw new LinkError("Expenses' answer has no projects list.");
+        for (const v of body.projects) {
+          const p = obj(v);
+          const code = str(p?.id, 64);
+          if (!p || !code || typeof p.total !== "number") continue;
+          const was = out.get(code) ?? { code, total: 0, count: 0 };
+          out.set(code, { code, total: was.total + Math.round(p.total), count: was.count + (typeof p.count === "number" ? p.count : 0) });
+        }
       }
-      return out;
+      return [...out.values()];
     },
   };
 }

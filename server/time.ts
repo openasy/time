@@ -809,7 +809,7 @@ export function createTime(db: DatabaseSync, opts: TimeOptions) {
     if (w?.state === "submitted") throw conflict("The week is waiting for approval; withdraw it to change it.");
     if (w?.state === "approved") {
       run("UPDATE weeks SET state = 'open', reopened = 1 WHERE id = ?", w.id);
-      event(w.id, who.name, "reopened", "Changed after approval; it needs approving again.");
+      event(w.id, who.name, "reopened");
     }
   }
 
@@ -1063,7 +1063,7 @@ export function createTime(db: DatabaseSync, opts: TimeOptions) {
         iso(),
         row.id,
       );
-      event(row.id, who.name, "submitted", approver ? `To ${nameOf(approver)}` : null);
+      event(row.id, who.name, "submitted", approver ? nameOf(approver) : null);
       return sheet(who, w, new URLSearchParams());
     });
   }
@@ -1700,7 +1700,10 @@ export function createTime(db: DatabaseSync, opts: TimeOptions) {
       const holSet = new Map(hols.map((h) => [h.date, h]));
       tx(() => {
         run("UPDATE people SET active = 0");
-        for (const p of list)
+        for (const p of list) {
+          // HR's department is matched to the file's by id or name, so its overtime limits apply.
+          const names = [p.department, p.departmentName].filter((n): n is string => !!n).map((n) => n.toLocaleLowerCase("tr"));
+          const known = c.departments.find((d) => d.id === p.department || names.includes(d.name.toLocaleLowerCase("tr")));
           run(
             `INSERT INTO people (email, name, employee_id, department, department_name, manager_email, source, active, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, 'hr', 1, ?)
@@ -1709,11 +1712,12 @@ export function createTime(db: DatabaseSync, opts: TimeOptions) {
             p.email,
             p.name,
             p.employeeId,
-            p.department,
-            p.departmentName,
+            known?.id ?? p.department,
+            known?.name ?? p.departmentName,
             p.manager,
             iso(),
           );
+        }
         run("DELETE FROM holidays");
         for (const h of hols)
           run(
@@ -1822,7 +1826,7 @@ export function createTime(db: DatabaseSync, opts: TimeOptions) {
   async function syncExpenses(): Promise<void> {
     if (!expenses) return;
     try {
-      const list = await expenses.projectCosts("2000-01-01", today());
+      const list = await expenses.projectCosts(addDays(today(), -3652), today());
       tx(() => {
         run("DELETE FROM project_costs");
         for (const p of list) run("INSERT INTO project_costs (code, total, count, updated_at) VALUES (?, ?, ?, ?)", p.code, p.total, p.count, iso());

@@ -67,7 +67,8 @@
     "withdrawn": "Taken back by {{name}}",
     "approved": "Approved by {{name}}",
     "returned": "Sent back by {{name}}",
-    "reopened": "Changed by {{name}} after approval"
+    "reopened": "Changed by {{name}} after approval",
+    "to": "To {{name}}"
   },
   "timer": {
     "title": "Timer",
@@ -130,7 +131,8 @@
     "copyRows_other": "Copy last week's {{count}} rows",
     "history": "History",
     "noPerson": "You are not in HR or the settings file yet, so nobody is your manager: an editor approves your weeks.",
-    "limits": "Your limits: {{weekly}} a week, {{daily}} a day; more is overtime."
+    "limits": "Your limits: {{weekly}} a week, {{daily}} a day; more is overtime.",
+    "day": "Day"
   },
   "approve": {
     "title": "To approve",

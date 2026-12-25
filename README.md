@@ -117,13 +117,12 @@ deal (`projects: none` for customers only), with a CRM token of the viewer role.
 the editor role, as above.
 
 **Expenses** reads the projects from `GET /api/v1/projects?status=all` (each `{ id, code, name, status }`) with a Time
-token of the viewer role. With `expenses` in the file, Time reads `GET /api/v1/project-costs` with an Expenses token
-of the viewer role.
+token of the viewer role. With `expenses` in the file, Time reads `GET /api/v1/project-costs` for the last ten years,
+three years at a time, with an Expenses token of the viewer role.
 
 **Payroll** reads `GET /api/v1/payroll?month=` with a Time token of the viewer role: each person's employee number,
 approved minutes in the month, overtime, holiday work, leave and what is not yet approved, with the overtime and
 holiday rates; and locks the month it ran with `POST /api/v1/payroll/{month}/lock` and a token of the editor role.
-Payroll is not built yet; this is Time's side of the link.
 
 The requests Time sends are written to those products' `openapi.json`; the parts it calls are copied in
 `server/siblings.json` (by `node scripts/siblings.ts`), and the fakes the tests run against check every request and
@@ -145,7 +144,7 @@ a minute of a change, applied whole or not at all; a file with a mistake leaves 
 | `locking` | never | `{ after }`: days after a month ends before it locks itself |
 | `billing` | 0 TRY, 20% | `{ rate, kdv, people: { <email>: rate } }`, rates in TRY an hour |
 | `tasks` | Development, Meetings | The tasks a new project starts with: names, or `{ name, billable }` |
-| `departments` | | `<id>: <name>` |
+| `departments` | | `<id>: <name>`; HR's department is matched to one by its id or name, so `overtime.departments` applies to it |
 | `people` | | `<email>: { name, department, manager, employee_id }`, used until HR is linked |
 | `exports` | `;` and `,` | `{ separator, decimal }` for the CSV |
 | `hr`, `crm`, `invoices`, `expenses` | | `{ url, token, every }`; `token` names a variable; `crm.projects`, `invoices.send` |
@@ -195,7 +194,7 @@ npm start          # the API on :8080, with TIME_CONFIG=config/time.yaml TIME_DB
 docker build -t time:dev . && e2e/run.sh   # the image with stub HR, CRM, Invoices and Expenses
 ```
 
-What is tested against fakes only: HR, CRM, Invoices and Expenses are `server/fakes.ts`, which answer and check
+The tests run against fakes: HR, CRM, Invoices and Expenses are `server/fakes.ts`, which answer and check
 requests with the schemas in `server/siblings.json`, copied from those products' `openapi.json` as they are now.
 
 ## Licence

@@ -366,6 +366,16 @@ describe("linked to HR, CRM, Invoices and Expenses", () => {
     expect(app.fakes.calls("hr").every((c) => c.method === "GET")).toBe(true);
   });
 
+  it("HR's department takes the overtime limits of the file's department with its name", async () => {
+    (app.fakes.state.employees[1] as { department: unknown }).department = { id: "d-sup", name: "Customer Support" };
+    await app.x.tick();
+    const people = (await app.as(HAKAN)("GET", "/api/v1/people")).body.people;
+    expect(people.map((p: any) => [p.email, p.department.id, p.department.name, p.limits.weekly])).toEqual([
+      ["ali@example.com", "engineering", "Engineering", 45 * H],
+      ["emily@example.com", "support", "Customer Support", 40 * H],
+    ]);
+  });
+
   it("holiday work is counted apart from overtime and paid at the holiday rate", async () => {
     await app.x.tick();
     const p = (await app.as(HAKAN)("GET", "/api/v1/projects")).body.projects[0];
