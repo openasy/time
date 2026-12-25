@@ -1,6 +1,6 @@
 {
   "hr": {
-    "version": "0.1.1",
+    "version": "0.2.0",
     "operations": {
       "GET /api/v1/employees": {
         "responses": {
@@ -900,7 +900,7 @@
     }
   },
   "crm": {
-    "version": "0.1.1",
+    "version": "0.2.0",
     "operations": {
       "GET /api/v1/companies": {
         "responses": {
@@ -1464,7 +1464,7 @@
     }
   },
   "invoices": {
-    "version": "0.1.1",
+    "version": "0.2.0",
     "operations": {
       "POST /api/v1/billable-items": {
         "requestBody": {
@@ -1657,7 +1657,7 @@
     }
   },
   "expenses": {
-    "version": "0.1.0",
+    "version": "0.2.0",
     "operations": {
       "GET /api/v1/project-costs": {
         "responses": {
