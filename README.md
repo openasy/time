@@ -169,6 +169,8 @@ invited as a member with the user role, or comes in through your identity provid
 | `TIME_CONFIG` | `/config/time.yaml` | The settings file |
 | the variables the file names | | HR's, CRM's, Invoices' and Expenses' tokens |
 | `OPENASY_PRODUCTS` | | The install's other OpenAsy products, for the product switcher |
+| `OPENASY_BACKUP_DIR` | `backups/` next to the database | Where the encrypted copies of the database go, one a day and one before each upgrade. Better on another disk; [how to restore one](https://github.com/openasy/auth#backups) |
+| `OPENASY_BACKUP_KEEP` | `7,4,12` | How many daily, weekly and monthly copies to keep, or `off` |
 | `OPENASY_ACCESS` | | The access file every product reads for roles, as in [@openasy/auth](https://github.com/openasy/auth) (ADR 0074) |
 | `TIME_SECRETS_KEY_FILE` | `/run/secrets/openasy-kek` | 32-byte key-encryption key: sign-in secrets |
 | `TIME_DB` | `/data/time.db` | SQLite file (WAL), on the `/data` volume |

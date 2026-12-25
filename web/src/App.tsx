@@ -13,7 +13,18 @@ import {
   useThemePreference,
   type ProductId,
 } from "@openasy/ui";
-import { AccountSettings, AuthGate, MembersSettings, SignInSettings, TokensSettings, useAccountMenu, useAuth, useInstallBrand } from "@openasy/auth/react";
+import {
+  AccountSettings,
+  AuditLog,
+  AuthGate,
+  BackupsSettings,
+  MembersSettings,
+  SignInSettings,
+  TokensSettings,
+  useAccountMenu,
+  useAuth,
+  useInstallBrand,
+} from "@openasy/auth/react";
 import colophon from "virtual:openasy-colophon";
 import {
   ArrowLeftRight,
@@ -22,6 +33,7 @@ import {
   CalendarCheck,
   CalendarDays,
   ChartColumn,
+  DatabaseBackup,
   Inbox,
   KeyRound,
   Lock,
@@ -29,6 +41,7 @@ import {
   LogOut,
   Plug,
   ReceiptText,
+  ScrollText,
   Settings as SettingsIcon,
   UserRound,
   Users,
@@ -60,6 +73,8 @@ const PAGES = [
   "members",
   "signin",
   "tokens",
+  "audit-log",
+  "backups",
 ] as const;
 type Page = (typeof PAGES)[number];
 type Route = { page: Page; day?: string } | { page: "person"; from: "approve" | "team"; email: string; day: string } | { page: "project"; id: string };
@@ -92,7 +107,7 @@ export interface Ctx {
 }
 
 /** Account, Members, Sign-in and API tokens: the screens come from @openasy/auth. */
-function AuthSettingsPage({ page }: { page: "account" | "members" | "signin" | "tokens" }) {
+function AuthSettingsPage({ page }: { page: "account" | "members" | "signin" | "tokens" | "audit-log" | "backups" }) {
   const t = useT();
   const { signOut, can } = useAuth();
   if (page !== "account" && !can("admin")) return <EmptyState title={t("auth.adminsOnly")}>{t("auth.askAnAdmin")}</EmptyState>;
@@ -109,7 +124,19 @@ function AuthSettingsPage({ page }: { page: "account" | "members" | "signin" | "
           )
         }
       />
-      {page === "account" ? <AccountSettings /> : page === "members" ? <MembersSettings /> : page === "signin" ? <SignInSettings /> : <TokensSettings />}
+      {page === "account" ? (
+        <AccountSettings />
+      ) : page === "members" ? (
+        <MembersSettings />
+      ) : page === "signin" ? (
+        <SignInSettings />
+      ) : page === "tokens" ? (
+        <TokensSettings />
+      ) : page === "audit-log" ? (
+        <AuditLog />
+      ) : (
+        <BackupsSettings />
+      )}
     </>
   );
 }
@@ -195,6 +222,8 @@ function Product() {
           { id: "members", label: msg("nav.members"), icon: Users },
           { id: "signin", label: msg("nav.signIn"), icon: LogIn },
           { id: "tokens", label: msg("nav.apiTokens"), icon: KeyRound },
+          { id: "audit-log", label: msg("nav.auditLog"), icon: ScrollText },
+          { id: "backups", label: msg("nav.backups"), icon: DatabaseBackup },
         ]
       : []),
     { id: "account", label: msg("nav.account"), icon: UserRound },
@@ -204,7 +233,14 @@ function Product() {
   const ctx = me && { call, me, summary, projects, settings, onChanged: reload };
   const viewersOnly = (VIEWERS as readonly string[]).includes(route.page) && !viewer;
   const page = (() => {
-    if (route.page === "account" || route.page === "members" || route.page === "signin" || route.page === "tokens")
+    if (
+      route.page === "account" ||
+      route.page === "members" ||
+      route.page === "signin" ||
+      route.page === "tokens" ||
+      route.page === "audit-log" ||
+      route.page === "backups"
+    )
       return <AuthSettingsPage page={route.page} />;
     if (viewersOnly) return <EmptyState title={msg("auth.viewersOnly")}>{msg("auth.viewersOnlyDetail")}</EmptyState>;
     if (!ctx)
