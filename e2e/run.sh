@@ -25,7 +25,7 @@ invoices: { url: http://e2e-time-stubs:4100/invoices, token: TIME_INVOICES_TOKEN
 expenses: { url: http://e2e-time-stubs:4100/expenses, token: TIME_EXPENSES_TOKEN }
 YAML
 chmod -R a+rX "$D/config"
-docker run -d --name e2e-time-stubs --network e2e-time -p "127.0.0.1:$STUBS:4100" -v "$HERE:/src:ro" -w /src node:26.12.0-trixie-slim node e2e/stubs.ts >/dev/null
+docker run -d --name e2e-time-stubs --network e2e-time -p "127.0.0.1:$STUBS:4100" -v "$HERE:/src:ro" -w /src node:26.15-trixie-slim node e2e/stubs.ts >/dev/null
 for _ in $(seq 1 30); do docker logs e2e-time-stubs 2>&1 | grep -q 'stub products' && break; sleep 1; done
 docker run -d --name e2e-time --network e2e-time -p "127.0.0.1:$PORT:8080" -e TIME_PUBLIC_URL="http://localhost:$PORT" \
   -e TIME_HR_TOKEN=hr-token-for-time -e TIME_CRM_TOKEN=crm-token-for-time -e TIME_INVOICES_TOKEN=invoices-token-for-time \
